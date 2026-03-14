@@ -1,0 +1,154 @@
+<form> 
+    <input name="campoCriaPost" placeholder="Digite seu post"/>
+    <button type="submit">Postar</button>
+</form>
+
+<ul class="listaDePosts"></ul> 
+
+<script> 
+//a tag script em httml serve para incluir ou referenciar códigos executáveis, principalmente em JavaScript
+    console.log('Ola, Mundo! - parte 2'); //console.log é um método 
+    console.log('#ConstruindoCRUDS');
+
+    //"MODELO" de dados
+    const miniRedeSocial = { //criando um objeto chamado miniRedeSocial, sendo objetos como uma caixa que guarda informações
+        usuarios: [ //contém uma lista de usuários, no caso existe apenas 1
+            {
+                username: 'omariosouto',
+            }
+        ],
+        posts:[ //lista de posts
+            {
+                id: Date.now(), //numero do post
+                owner: 'omariosouto', //quem escreveu
+                content: 'Meu primeiro tweet' //conteúdo do post
+            }
+        ],
+        
+        //função do meu CRUD READ
+        readPosts() {
+            miniRedeSocial.posts.forEach(( { id, owner, content}) => {
+            miniRedeSocial.criaPost({ id, owner : owner, content: content}, true);
+        }) //forEach: percorre o array; htmlOnly = true, mostra no HTML e não salva na memória
+        },
+
+        //create - Criar um post
+        criaPost(dados, htmlOnly = false){
+            const idInternoAqui = Date.now(); //idInterno é o id que  agente fez la no post
+            if(!htmlOnly){ //se não for htmlOnly não cria em memória
+                //Cria Posts na memória (Array/Objeto)
+
+                //função: um bloco de código que faz algo quando é chamado, e nesse caso o que ela faz é adicionar um novo post na lista de posts
+                miniRedeSocial.posts.push({ 
+                //add um novo post na lista de posts
+                // push = add um item no final da lista
+                    id: dados.id || idInternoAqui,
+                    // legth = quantos posts existem, se existirem 2 vai fazer 2 + 1, e id = 3
+                    owner: dados.owner,
+                    content: dados.content
+                });
+            } 
+             //salvou localmente
+            //Cria Post no HTML
+            //acessar a lista de posts <ul>
+            const $listaDePosts = document.querySelector('.listaDePosts');
+
+            //jogar coisas dentro da lista
+            //função q add um elemento do httml antes ou depois de uma tag cmç, basicamente onde vc quiser
+            //afterbegin primeiro elemento dps que a tag abriu  
+            $listaDePosts.insertAdjacentHTML('afterbegin', 
+                `<li data-id="${idInternoAqui}">
+                    <button class="btn-delete">Delete</button>
+                    <span contenteditable> 
+                        ${dados.content} 
+                    <span>    
+                </li>`
+            ); 
+            //span contenteditable faz vc editar a msn
+            //já esta conseguindo criar coisas na página, mostrar os conteudos um por um em uma listagem
+        },
+        apagaPost(id) {
+            //cria uma nova lista sem o post escolhido, ou seja, o post q vai ser apagado
+            const listaDePostsAtualizada = miniRedeSocial.posts.filter((postAtual) => {
+                return postAtual.id !== Number(id);
+            })
+            console.log(listaDePostsAtualizada);
+            miniRedeSocial.posts = listaDePostsAtualizada; //agr a lista de posts passa a ser uma lista filtrada
+
+        },
+        atualizaContentDoPost(id, novoConteudo){
+            // essa função recebe 2 parâmetros, sendo id que indica o post que vai mudar, e novoConteúdo o novo texto
+
+            //encontrando o post, find = procurar algo na lista, onde post.id === id
+            const postQueVaiSerAtualizado = miniRedeSocial.posts.find((post) => {
+                return post.id === Number(id);
+            });
+            console.log(postQueVaiSerAtualizado)
+            postQueVaiSerAtualizado.content = novoConteudo //atualiza o conteudo
+        }
+    };
+
+    //[CÓDIGO DE FRONT-END: web]
+
+    //guardar um elemento em uma variável pra cmç a guardar os dados do form
+    const $meuForm = document.querySelector('form'); //com esse comando você pega um dado
+    console.log($meuForm);
+
+    //CRUD: [READ]
+    miniRedeSocial.readPosts(); //chama a função
+
+    //CRUD: [CREATE]
+    //add um evento toda vez que for dado um submit, ou seja, que der enter ou clicar em Postar. Daí roda um código
+    // a função criaPostController é responsável por ser o controlador de criar posts
+    //a variável infosDoEvento representa as informações do usuário q estão ali no momento
+    $meuForm.addEventListener('submit', function criaPostController(infosDoEvento){
+        infosDoEvento.preventDefault(); //impede que recarrega a página, q é um padrão
+        console.log('Estamos criando um post novo')
+        const $campoCriaPost = document.querySelector('input[name="campoCriaPost"]') //cria uma variável para guardar a informação do input digitado no campo name. para ficar mais facil de acessar
+
+        miniRedeSocial.criaPost({
+            owner: 'omariosouto', 
+            content: $campoCriaPost.value
+        }); //aqui htmlonly é falso então mostra no HTML e salva no array
+
+        $campoCriaPost.value = '' //depois que posta o campo value fica vazio, para receber novos valores
+        
+    })
+
+    //CRUD: [DELETE] 2:13
+    //adicionar um button que deleta lá no <li>
+    //fazer ele funcionar
+    document.querySelector('.listaDePosts').addEventListener('click', function (infosDoEvento) {
+        // monitorar se tem algum clique e
+        console.log('Houve um click', );
+        //  onde teveo click, if se o botao deletar sofreu clique, target: que identifica o elemento HTML exato onde o evento (clique, mudança, etc.) ocorreu
+        //aqui a gente vai armazenar a informação que o click foi no botton delete em uma variável
+        const elementoAtual = infosDoEvento.target;
+        //apaga realmente a informacao da tela ^
+        const isBtnDeleteClick = infosDoEvento.target.classList.contains('btn-delete')
+        if(isBtnDeleteClick) {
+
+            console.log('clicou no botão de apagar', );
+            const id = elementoAtual.parentNode.getAttribute('data-id');
+
+            //Manipula o lado do sever side/ banco de dados/ arquivo/ fonte
+            miniRedeSocial.apagaPost(id);
+            //manipula a view/ o output e..
+            elementoAtual.parentNode.remove();
+
+        }
+    })
+
+    //CRUD: [UPDATE] 16:09
+    //editar a msn, usando o mesmo id, e monitora toda vez que houver uma digitacao
+    document.querySelector('.listaDePosts').addEventListener('input', function (infosDoEvento){
+        console.log('Houve uma digitação');
+        const elementoAtual = infosDoEvento.target;
+        const id = elementoAtual.parentNode.getAttribute('data-id');
+
+        miniRedeSocial.atualizaContentDoPost(id, elementoAtual.innerText)
+    }); //se vc der um miniRedeSocial.post vc ve que o valor foi mexido
+
+    //  onde teve if se o botao deletar sofreu clique
+
+</script>

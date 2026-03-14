@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Mini Twitter</title>
+
+<style>
+body{
+    font-family: Arial;
+    max-width: 600px;
+    margin: auto;
+}
+
+input{
+    width: 70%;
+    padding: 8px;
+}
+
+button{
+    padding: 8px;
+}
+
+.post{
+    border: 1px solid #ccc;
+    padding: 10px;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Mini Twitter</h1>
+
+<input id="campoPost" placeholder="O que está acontecendo?">
+<button onclick="publicarPost()">Publicar</button>
+
+<div id="listaPosts"></div>
+
+<script>
+
+// "Banco de dados"
+const miniTwitter = {
+    posts: []
+};
+
+// CREATE
+function criaPost(dados){
+    miniTwitter.posts.push({
+        id: miniTwitter.posts.length + 1,
+        owner: dados.owner,
+        content: dados.content
+    });
+}
+
+// READ
+function pegaPosts(){
+    return miniTwitter.posts;
+}
+
+// UPDATE
+function atualizaContentDoPost(id, novoConteudo){
+    const post = pegaPosts().find((post) => {
+        return post.id === id;
+    });
+
+    if(post){
+        post.content = novoConteudo;
+    }
+}
+
+// DELETE
+function apagaPost(id){
+    miniTwitter.posts = miniTwitter.posts.filter((post)=>{
+        return post.id !== id;
+    });
+
+    renderizarPosts();
+}
+
+// PUBLICAR
+function publicarPost(){
+    const campo = document.getElementById("campoPost");
+
+    criaPost({
+        owner: "julia",
+        content: campo.value
+    });
+
+    campo.value = "";
+
+    renderizarPosts();
+}
+
+// MOSTRAR POSTS NA TELA
+function renderizarPosts(){
+
+    const lista = document.getElementById("listaPosts");
+
+    lista.innerHTML = "";
+
+    pegaPosts().forEach((post)=>{
+
+        const div = document.createElement("div");
+        div.className = "post";
+
+        div.innerHTML = `
+            <p>${post.content}</p>
+            <button onclick="editarPost(${post.id})">Editar</button>
+            <button onclick="apagaPost(${post.id})">Apagar</button>
+        `;
+
+        lista.appendChild(div);
+
+    });
+
+}
+
+// EDITAR
+function editarPost(id){
+
+    const novoConteudo = prompt("Novo conteúdo:");
+
+    if(novoConteudo){
+        atualizaContentDoPost(id, novoConteudo);
+        renderizarPosts();
+    }
+
+}
+
+</script>
+
+</body>
+</html>
+
